@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zaman</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0c0c0c;
+    color: #dedad4;
+    font-family: 'General Sans', -apple-system, sans-serif;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  html { scroll-behavior: smooth; }
+  a { color: inherit; text-decoration: none; }
+
+  /* =========== NAV =========== */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 26px 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(12,12,12,0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    transition: padding 0.4s ease;
+  }
+
+  nav.scrolled {
+    padding: 16px 56px;
+    border-bottom: 1px solid #1c1c1c;
+  }
+
+  .logo {
+    font-family: 'Libre Caslon Display', serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: opacity 0.3s;
+  }
+
+  .logo:hover { opacity: 0.6; }
+
+  .nav-link {
+    font-size: 0.73rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #808080;
+    position: relative;
+    padding-bottom: 2px;
+    transition: color 0.3s;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: #dedad4;
+    transition: width 0.3s ease;
+  }
+
+  .nav-link:hover { color: #dedad4; }
+  .nav-link:hover::after { width: 100%; }
+
+  /* =========== HERO =========== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 160px 56px 100px;
+    position: relative;
+  }
+
+  .hero h1 {
+    font-family: 'Libre Caslon Display', serif;
+    font-weight: 400;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+  }
+
+  .hero h1 .line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .hero h1 .line-inner {
+    display: block;
+    opacity: 0;
+    transform: translateY(110%);
+    animation: reveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .hero h1 .line:nth-child(1) .line-inner { animation-delay: 0.2s; }
+  .hero h1 .line:nth-child(2) .line-inner { animation-delay: 0.4s; }
+  .hero h1 .line:nth-child(3) .line-inner { animation-delay: 0.6s; }
+
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 .dot {
+    color: #282828;
+    margin-right: 10px;
+    transition: color 1.2s ease;
+  }
+
+  /* PRIVATE emphasis */
+  .hero h1 .private-word {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero h1 .private-word::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #dedad4, transparent);
+    opacity: 0;
+    animation: lineReveal 0.8s ease 1.6s forwards;
+  }
+
+  @keyframes lineReveal {
+    to { opacity: 0.45; }
+  }
+
+  .hero-rule {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, #2a2a2a, transparent);
+    margin: 44px auto;
+    opacity: 0;
+    animation: fadeIn 0.5s ease 1.2s forwards;
+  }
+
+  .hero-sub {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: #8e8e8e;
+    max-width: 520px;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeIn 0.6s ease 1.4s forwards;
+  }
+
+  .hero-sub strong {
+    color: #c5c1bb;
+    font-weight: 400;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* Scroll indicator */
+  .scroll-ind {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeIn 0.5s ease 2s forwards;
+  }
+
+  .scroll-arrow {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(to bottom, #333, transparent);
+    margin: 0 auto;
+    animation: scrollBreathe 2.4s ease infinite;
+  }
+
+  @keyframes scrollBreathe {
+    0%, 100% { opacity: 0.2; transform: scaleY(1); }
+    50% { opacity: 0.7; transform: scaleY(1.12); }
+  }
+
+  /* =========== SCROLL REVEAL =========== */
+  .reveal-up {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stagger-1 { transition-delay: 0.05s; }
+  .stagger-2 { transition-delay: 0.12s; }
+  .stagger-3 { transition-delay: 0.19s; }
+  .stagger-4 { transition-delay: 0.26s; }
+  .stagger-5 { transition-delay: 0.33s; }
+
+  /* =========== SECTIONS =========== */
+  .s {
+    padding: 140px 56px;
+    border-top: 1px solid #1a1a1a;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .s-wide {
+    max-width: 100%;
+    padding: 140px 56px;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  .s-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 80px;
+  }
+
+  /* =========== PHILOSOPHY =========== */
+  .philosophy {
+    max-width: 740px;
+  }
+
+  .philosophy p {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1.75;
+    color: #7a7a7a;
+  }
+
+  .philosophy p strong {
+    color: #ccc8c2;
+    font-weight: 500;
+  }
+
+  /* =========== OFFERINGS =========== */
+  .offerings {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .offer-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 68px 0;
+    border-bottom: 1px solid #1a1a1a;
+    align-items: start;
+    transition: border-color 0.4s ease;
+    cursor: default;
+  }
+
+  .offer-row:hover {
+    border-color: #282828;
+  }
+
+  .offer-row:first-of-type {
+    padding-top: 0;
+  }
+
+  .offer-title {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 1.85rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    transition: color 0.3s;
+  }
+
+  .offer-row:hover .offer-title {
+    color: #fff;
+  }
+
+  .offer-body {
+    padding-left: 72px;
+  }
+
+  .offer-body p {
+    font-size: 0.9rem;
+    color: #8a8a8a;
+    line-height: 1.8;
+    max-width: 440px;
+    transition: color 0.3s;
+  }
+
+  .offer-row:hover .offer-body p {
+    color: #9a9a9a;
+  }
+
+  .offer-body strong {
+    color: #c5c1bb;
+    font-weight: 400;
+  }
+
+  /* =========== CONTRAST =========== */
+  .contrast {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 120px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .contrast-col h3 {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 36px;
+  }
+
+  .contrast-col.them h3 { color: #444; }
+  .contrast-col.us h3 { color: #c5c1bb; }
+
+  .c-item {
+    padding: 16px 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    border-bottom: 1px solid #1a1a1a;
+    transition: all 0.3s ease;
+  }
+
+  .contrast-col.them .c-item {
+    color: #404040;
+  }
+
+  .contrast-col.us .c-item {
+    color: #8a8a8a;
+    cursor: default;
+  }
+
+  .contrast-col.us .c-item:hover {
+    color: #b0b0b0;
+    padding-left: 6px;
+  }
+
+  /* =========== PROCESS =========== */
+  .process {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 56px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .p-step {
+    position: relative;
+    cursor: default;
+  }
+
+  .p-num {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 2.8rem;
+    font-weight: 400;
+    color: #222;
+    line-height: 1;
+    margin-bottom: 22px;
+    transition: color 0.4s ease;
+  }
+
+  .p-step:hover .p-num {
+    color: #3a3a3a;
+  }
+
+  .p-step h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: #c5c1bb;
+    transition: color 0.3s;
+  }
+
+  .p-step:hover h3 {
+    color: #dedad4;
+  }
+
+  .p-step p {
+    font-size: 0.84rem;
+    color: #7a7a7a;
+    line-height: 1.75;
+    transition: color 0.3s;
+  }
+
+  .p-step:hover p {
+    color: #959595;
+  }
+
+  .p-step::after {
+    content: '';
+    position: absolute;
+    top: 22px;
+    right: -22px;
+    width: 22px;
+    height: 1px;
+    background: #1e1e1e;
+  }
+
+  .p-step:last-child::after {
+    display: none;
+  }
+
+  /* =========== CREDENTIALS =========== */
+  .creds {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: #1a1a1a;
+    border: 1px solid #1a1a1a;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .cred {
+    background: #0c0c0c;
+    padding: 52px 44px;
+    text-align: center;
+    transition: background 0.4s ease;
+  }
+
+  .cred:hover {
+    background: #111;
+  }
+
+  .cred-val {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    margin-bottom: 10px;
+    color: #ccc8c2;
+    transition: color 0.3s;
+  }
+
+  .cred:hover .cred-val {
+    color: #dedad4;
+  }
+
+  .cred-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5a5a5a;
+  }
+
+  /* =========== CTA =========== */
+  .cta {
+    padding: 200px 56px;
+    text-align: center;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  .cta h2 {
+    font-family: 'Libre Caslon Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+
+  .cta p {
+    font-size: 0.9rem;
+    color: #707070;
+    margin-bottom: 52px;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    padding: 16px 52px;
+    border: 1px solid #303030;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: #dedad4;
+    transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 0;
+  }
+
+  .cta-btn:hover::before {
+    left: 0;
+  }
+
+  .cta-btn span {
+    position: relative;
+    z-index: 1;
+    transition: color 0.4s;
+  }
+
+  .cta-btn:hover span {
+    color: #0c0c0c;
+  }
+
+  .cta-btn:hover {
+    border-color: #dedad4;
+  }
+
+  /* =========== FOOTER =========== */
+  footer {
+    padding: 30px 56px;
+    border-top: 1px solid #181818;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    color: #444;
+  }
+
+  .f-links {
+    display: flex;
+    gap: 28px;
+  }
+
+  .f-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    color: #444;
+    position: relative;
+    transition: color 0.3s;
+  }
+
+  .f-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: #666;
+    transition: width 0.3s ease;
+  }
+
+  .f-links a:hover { color: #888; }
+  .f-links a:hover::after { width: 100%; }
+
+  /* =========== RESPONSIVE =========== */
+  @media (max-width: 900px) {
+    nav { padding: 22px 28px; }
+    nav.scrolled { padding: 16px 28px; }
+    .hero { padding: 140px 28px 100px; }
+    .s, .s-wide, .cta { padding-left: 28px; padding-right: 28px; }
+    .offer-row { grid-template-columns: 1fr; gap: 16px; }
+    .offer-body { padding-left: 0; }
+    .contrast { grid-template-columns: 1fr; gap: 48px; }
+    .process { grid-template-columns: 1fr 1fr; gap: 28px; }
+    .p-step::after { display: none; }
+    .creds { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 16px; padding: 24px 28px; }
+  }
+
+  @media (max-width: 600px) {
+    .process { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Zaman</div>
+  <a href="#contact" class="nav-link">Inquire</a>
+</nav>
+
+<section class="hero">
+  <h1>
+    <span class="line"><span class="line-inner"><span class="dot">.</span> Tailored Systems</span></span>
+    <span class="line"><span class="line-inner"><span class="dot">.</span> <span class="private-word">Private</span> Infrastructure</span></span>
+    <span class="line"><span class="line-inner"><span class="dot">.</span> Permanent Advantage</span></span>
+  </h1>
+  <div class="hero-rule"></div>
+  <p class="hero-sub">
+    Custom technology for businesses that are done renting software they'll never own and sending their data to servers they'll never control. <strong>I build it. You own it. Your data stays with you.</strong>
+  </p>
+  <div class="scroll-ind">
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="s-label reveal-up">Approach</div>
+  <div class="philosophy reveal-up stagger-1">
+    <p>
+      Most vendors want to sell you a subscription and disappear. <strong>I embed into your operation.</strong> I learn how your business actually runs. I find where time and money are being wasted. Then I engineer systems that eliminate the problem — permanently. <strong>Everything runs on your hardware. Nothing leaves your building.</strong>
+    </p>
+  </div>
+</section>
+
+<section class="s-wide">
+  <div class="offerings">
+    <div class="s-label reveal-up">Capabilities</div>
+
+    <div class="offer-row reveal-up stagger-1">
+      <div class="offer-title">Technology Advisory</div>
+      <div class="offer-body">
+        <p>A CTO-level partner without the overhead. I guide technology decisions, vet vendors, kill bad purchases before they happen, and build the roadmap your business is operating without. <strong>You stop guessing.</strong></p>
+      </div>
+    </div>
+
+    <div class="offer-row reveal-up stagger-2">
+      <div class="offer-title">Custom Automation</div>
+      <div class="offer-body">
+        <p>Real code written for your exact workflow. Not templates. Not drag-and-drop tools that break when your process changes. <strong>Purpose-built systems that run on your machines and eliminate manual work permanently.</strong></p>
+      </div>
+    </div>
+
+    <div class="offer-row reveal-up stagger-3">
+      <div class="offer-title">Private AI</div>
+      <div class="offer-body">
+        <p>AI deployed on a server in your office. Document intelligence, automated analysis, internal search — powered by models running entirely on your infrastructure. <strong>Your data never touches an outside server.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="s-label reveal-up">Distinction</div>
+  <div class="contrast">
+    <div class="contrast-col them">
+      <h3 class="reveal-up">The standard model</h3>
+      <div class="c-item reveal-up stagger-1">Monthly subscriptions that never end</div>
+      <div class="c-item reveal-up stagger-2">Your data processed on their servers</div>
+      <div class="c-item reveal-up stagger-3">Template solutions stretched to fit</div>
+      <div class="c-item reveal-up stagger-4">Support tickets when things break</div>
+      <div class="c-item reveal-up stagger-5">Locked into their platform</div>
+    </div>
+    <div class="contrast-col us">
+      <h3 class="reveal-up">How I work</h3>
+      <div class="c-item reveal-up stagger-1">One build. Permanent ownership.</div>
+      <div class="c-item reveal-up stagger-2">Everything runs on your infrastructure</div>
+      <div class="c-item reveal-up stagger-3">Engineered from scratch for your operation</div>
+      <div class="c-item reveal-up stagger-4">Direct access to the person who built it</div>
+      <div class="c-item reveal-up stagger-5">Walk away whenever you want</div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="s-label reveal-up">Process</div>
+  <div class="process">
+    <div class="p-step reveal-up stagger-1">
+      <div class="p-num">I</div>
+      <h3>Audit</h3>
+      <p>I sit inside your business. I map your workflows. I calculate exactly what your manual processes are costing you each year.</p>
+    </div>
+    <div class="p-step reveal-up stagger-2">
+      <div class="p-num">II</div>
+      <h3>Scope</h3>
+      <p>You receive a clear proposal. The problem. The system. The cost. The projected return. No ambiguity.</p>
+    </div>
+    <div class="p-step reveal-up stagger-3">
+      <div class="p-num">III</div>
+      <h3>Build</h3>
+      <p>I engineer the system, test it with your real data, deploy it on your hardware, and train your team to operate it.</p>
+    </div>
+    <div class="p-step reveal-up stagger-4">
+      <div class="p-num">IV</div>
+      <h3>Own</h3>
+      <p>It's yours. Stay on as an advisory client or walk away with everything. No contracts. No dependencies.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="s-label reveal-up">Background</div>
+  <div class="creds reveal-up stagger-1">
+    <div class="cred">
+      <div class="cred-val">$2M+</div>
+      <div class="cred-label">Enterprise savings generated</div>
+    </div>
+    <div class="cred">
+      <div class="cred-val">Enterprise</div>
+      <div class="cred-label">Energy infrastructure experience</div>
+    </div>
+    <div class="cred">
+      <div class="cred-val">Calgary</div>
+      <div class="cred-label">Based & operating locally</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <h2 class="reveal-up">Tell me what's broken.</h2>
+  <p class="reveal-up stagger-1">I'll tell you if I can fix it.</p>
+  <a href="mailto:zaman@example.com" class="cta-btn reveal-up stagger-2"><span>Get in touch</span></a>
+</section>
+
+<footer>
+  <span>© 2026 Zaman</span>
+  <div class="f-links">
+    <a href="#">LinkedIn</a>
+    <a href="mailto:zaman@example.com">Email</a>
+    <a href="#">Calgary, AB</a>
+  </div>
+</footer>
+
+<script>
+  // Nav shrink
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
+
+  // Hero parallax
+  const heroH1 = document.querySelector('.hero h1');
+  const heroSub = document.querySelector('.hero-sub');
+  const heroRule = document.querySelector('.hero-rule');
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const rate = scrolled * 0.12;
+    const opacity = Math.max(1 - scrolled / 700, 0);
+
+    if (heroH1) {
+      heroH1.style.transform = `translateY(${rate}px)`;
+      heroH1.style.opacity = opacity;
+    }
+    if (heroSub) {
+      heroSub.style.transform = `translateY(${rate * 0.5}px)`;
+      heroSub.style.opacity = opacity;
+    }
+    if (heroRule) {
+      heroRule.style.transform = `translateY(${rate * 0.6}px)`;
+      heroRule.style.opacity = opacity;
+    }
+  });
+
+  // Dot subtle shift
+  setTimeout(() => {
+    document.querySelectorAll('.dot').forEach(dot => {
+      dot.style.color = '#3a3a3a';
+    });
+  }, 2200);
+</script>
+
+</body>
+</html>
